@@ -107,6 +107,24 @@ def file_size(path: Path) -> str:
 
 
 def main() -> int:
+    if os.geteuid() == 0:
+        fuse = Path("/dev/fuse")
+        if fuse.exists():
+            fuse.chmod(0o666)
+        os.execvp(
+            "setpriv",
+            [
+                "setpriv",
+                "--reuid=postgres",
+                "--regid=postgres",
+                "--clear-groups",
+                "--inh-caps=+sys_admin",
+                "--ambient-caps=+sys_admin",
+                sys.executable,
+                *sys.argv,
+            ],
+        )
+
     ap = argparse.ArgumentParser(description="Reproduce OrioleDB crash-recovery issue with LazyFS.")
     ap.add_argument("--engine", choices=("orioledb", "heap"), default="orioledb")
     ap.add_argument("--log-dir", type=Path, default=None)
@@ -183,7 +201,10 @@ def main() -> int:
                 if src.exists():
                     shutil.copy2(src, args.log_dir / f"{args.engine}-{src.name}")
         for _ in range(20):
-            if subprocess.run(["fusermount3", "-u", str(pgdata)], capture_output=True).returncode == 0:
+            if (
+                subprocess.run(["fusermount3", "-u", str(pgdata)], capture_output=True).returncode == 0
+                or subprocess.run(["umount", str(pgdata)], capture_output=True).returncode == 0
+            ):
                 break
             time.sleep(0.1)
         if lazyfs_proc and lazyfs_proc.poll() is None:

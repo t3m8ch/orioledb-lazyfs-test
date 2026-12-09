@@ -109,7 +109,6 @@ RUN ldd /opt/pgsql/bin/postgres /opt/pgsql/lib/orioledb.so /opt/lazyfs/lazyfs/bu
   | awk '/not found/ { exit 1 }' \
   && chmod 0755 /app/repro.py
 
-USER postgres
 WORKDIR /app
 
 ENTRYPOINT ["python3", "/app/repro.py"]
