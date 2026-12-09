@@ -1,0 +1,22 @@
+services:
+  orioledb:
+    build:
+      context: .
+      args:
+        POSTGRES_REF: ${POSTGRES_REF:-48a9a8ff96b01ad2db32b2782e2a4f0cff78097c}
+        ORIOLEDB_REF: ${ORIOLEDB_REF:-47b822246687cf2e16f677496f6a1d1330dc2912}
+        LAZYFS_REF: ${LAZYFS_REF:-9c5685e828da8b5d113d2f9134f6671e481d7162}
+        BUILD_JOBS: ${BUILD_JOBS:-}
+    init: true
+    devices:
+      - /dev/fuse
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    command: ["--engine", "orioledb"]
+
+  heap:
+    extends:
+      service: orioledb
+    command: ["--engine", "heap"]
