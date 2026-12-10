@@ -51,7 +51,9 @@ ARG POSTGRES_REF=48a9a8ff96b01ad2db32b2782e2a4f0cff78097c
 ARG BUILD_JOBS=
 
 RUN git init /work/postgres \
-  && git -C /work/postgres fetch --depth=1 "$POSTGRES_REPO" "$POSTGRES_REF" \
+  && git -C /work/postgres remote add origin "$POSTGRES_REPO" \
+  && (git -C /work/postgres fetch --depth=1 origin "refs/tags/${POSTGRES_REF}:refs/tags/${POSTGRES_REF}" \
+      || git -C /work/postgres fetch --depth=1 origin "$POSTGRES_REF") \
   && git -C /work/postgres checkout --detach FETCH_HEAD
 
 WORKDIR /work/postgres
