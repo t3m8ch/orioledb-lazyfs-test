@@ -47,7 +47,7 @@ RUN apt-get update \
 FROM build-env AS postgres-builder
 
 ARG POSTGRES_REPO=https://github.com/orioledb/postgres.git
-ARG POSTGRES_REF=48a9a8ff96b01ad2db32b2782e2a4f0cff78097c
+ARG POSTGRES_REF=patches17_23
 ARG BUILD_JOBS=
 
 RUN git init /work/postgres \
@@ -89,7 +89,7 @@ RUN git init /opt/lazyfs \
 FROM postgres-builder AS orioledb-builder
 
 ARG ORIOLEDB_REPO=https://github.com/orioledb/orioledb.git
-ARG ORIOLEDB_REF=47b822246687cf2e16f677496f6a1d1330dc2912
+ARG ORIOLEDB_REF=v1.10.3
 ARG BUILD_JOBS=
 
 RUN git init /work/orioledb \
